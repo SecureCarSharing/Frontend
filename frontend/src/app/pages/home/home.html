@@ -1,0 +1,142 @@
+<section class="page-header">
+  <div>
+    <h1>Veicoli</h1>
+    <p class="subtitle">Elenco dei veicoli della flotta</p>
+  </div>
+</section>
+
+<form class="filters" (ngSubmit)="search()">
+  <div class="filter-field">
+    <p-iftalabel>
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-tag" />
+        <input
+          pInputText
+          id="filter-brand"
+          name="brand"
+          autocomplete="off"
+          placeholder="Es. FIAT"
+          [(ngModel)]="brand"
+          [invalid]="!!fieldErrors().brand"
+          fluid
+        />
+      </p-iconfield>
+      <label for="filter-brand">Marca</label>
+    </p-iftalabel>
+    @if (fieldErrors().brand; as error) {
+      <p-message severity="error" size="small" variant="simple">{{ error }}</p-message>
+    }
+  </div>
+
+  <div class="filter-field">
+    <p-iftalabel>
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-car" />
+        <input
+          pInputText
+          id="filter-model"
+          name="model"
+          autocomplete="off"
+          placeholder="Es. Panda"
+          [(ngModel)]="model"
+          [invalid]="!!fieldErrors().model"
+          fluid
+        />
+      </p-iconfield>
+      <label for="filter-model">Modello</label>
+    </p-iftalabel>
+    @if (fieldErrors().model; as error) {
+      <p-message severity="error" size="small" variant="simple">{{ error }}</p-message>
+    }
+  </div>
+
+  <div class="filter-actions">
+    <p-button type="submit" label="Cerca" icon="pi pi-search" [loading]="loading()" />
+    <p-button
+      type="button"
+      label="Reset"
+      icon="pi pi-filter-slash"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="reset()"
+    />
+  </div>
+</form>
+
+@if (generalError(); as error) {
+  <p-message severity="error" icon="pi pi-exclamation-circle" styleClass="general-error">
+    {{ error }}
+  </p-message>
+}
+
+<p-table
+  [value]="vehicles()"
+  [loading]="loading()"
+  [paginator]="vehicles().length > 10"
+  [rows]="10"
+  [rowsPerPageOptions]="[10, 25, 50]"
+  dataKey="id"
+  sortField="plate"
+  [sortOrder]="1"
+  stripedRows
+  [tableStyle]="{ 'min-width': '50rem' }"
+>
+  <ng-template #caption>
+    <div class="table-caption">
+      <span class="count">
+        {{ vehicles().length }} {{ vehicles().length === 1 ? 'veicolo' : 'veicoli' }}
+      </span>
+      @for (filter of activeFilters(); track filter.key) {
+        <p-tag
+          [value]="filter.label + ': ' + filter.value"
+          severity="secondary"
+          class="filter-tag"
+          (click)="removeFilter(filter.key)"
+          title="Rimuovi filtro"
+        >
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </p-tag>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #header>
+    <tr>
+      <th pSortableColumn="plate">Targa <p-sortIcon field="plate" /></th>
+      <th pSortableColumn="brand">Marca <p-sortIcon field="brand" /></th>
+      <th pSortableColumn="model">Modello <p-sortIcon field="model" /></th>
+      <th pSortableColumn="address.street">Indirizzo <p-sortIcon field="address.street" /></th>
+      <th pSortableColumn="address.city">Città <p-sortIcon field="address.city" /></th>
+      <th pSortableColumn="address.zip_code">CAP <p-sortIcon field="address.zip_code" /></th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-vehicle>
+    <tr
+      class="vehicle-row"
+      tabindex="0"
+      [attr.aria-label]="'Prenota ' + formatPlate(vehicle.plate)"
+      (click)="openReservation(vehicle)"
+      (keydown.enter)="openReservation(vehicle)"
+      (keydown.space)="$event.preventDefault(); openReservation(vehicle)"
+    >
+      <td><span class="plate">{{ formatPlate(vehicle.plate) }}</span></td>
+      <td>{{ vehicle.brand ?? '—' }}</td>
+      <td>{{ vehicle.model }}</td>
+      <td>{{ vehicle.address.street }}</td>
+      <td>{{ vehicle.address.city }}</td>
+      <td>{{ vehicle.address.zip_code }}</td>
+    </tr>
+  </ng-template>
+
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="6" class="empty">
+        <i class="pi pi-car" aria-hidden="true"></i>
+        <span>Nessun veicolo trovato</span>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<app-reservation-dialog [vehicle]="selectedVehicle()" [(visible)]="reservationVisible" />

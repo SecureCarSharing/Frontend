@@ -1,0 +1,107 @@
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--p-text-muted-color);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: 1rem;
+  align-items: start;
+  padding: 1.25rem;
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  margin-bottom: 1.5rem;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-self: center;
+}
+
+:host ::ng-deep .general-error {
+  margin-bottom: 1rem;
+}
+
+.table-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.count {
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+
+.filter-tag {
+  cursor: pointer;
+}
+
+.filter-tag .pi {
+  font-size: 0.625rem;
+  margin-left: 0.25rem;
+}
+
+.vehicle-row {
+  cursor: pointer;
+}
+
+.vehicle-row:hover > td {
+  background: var(--p-highlight-background);
+}
+
+.vehicle-row:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: -2px;
+}
+
+.plate {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 4px;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  background: var(--p-surface-0);
+  white-space: nowrap;
+}
+
+.empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--p-text-muted-color);
+}
+
+.empty .pi {
+  display: block;
+  font-size: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 800px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+}
