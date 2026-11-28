@@ -2,6 +2,13 @@
   margin-bottom: 1.5rem;
 }
 
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 h1 {
   margin: 0;
   font-size: 1.75rem;
@@ -74,18 +81,6 @@ h1 {
 .vehicle-row:focus-visible {
   outline: 2px solid var(--p-primary-color);
   outline-offset: -2px;
-}
-
-.plate {
-  display: inline-block;
-  padding: 0.125rem 0.5rem;
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 4px;
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  background: var(--p-surface-0);
-  white-space: nowrap;
 }
 
 .empty {

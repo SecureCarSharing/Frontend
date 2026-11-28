@@ -11,6 +11,11 @@ export const routes: Routes = [
         title: 'Veicoli - Car Sharing',
         loadComponent: () => import('./pages/home/home').then((m) => m.Home),
       },
+      {
+        path: 'flotta',
+        title: 'Gestione Flotta - Car Sharing',
+        loadComponent: () => import('./pages/fleet/fleet').then((m) => m.Fleet),
+      },
 
     ],
   },

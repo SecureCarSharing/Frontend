@@ -29,3 +29,15 @@ textarea {
 .app-dark body {
   background: var(--p-surface-950);
 }
+
+.plate {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 4px;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  background: var(--p-surface-0);
+  white-space: nowrap;
+}

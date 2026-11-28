@@ -1,0 +1,99 @@
+<section class="page-header">
+  <p-button label="Veicoli" icon="pi pi-arrow-left" [text]="true" size="small" class="back" (onClick)="goBack()" />
+  <div class="title-row">
+    <h1>Gestione Flotta</h1>
+    <app-account-menu />
+  </div>
+  <p class="subtitle">Aggiungi, modifica ed elimina i veicoli della flotta</p>
+</section>
+
+@if (error(); as message) {
+  <p-message severity="error" icon="pi pi-exclamation-circle" styleClass="page-error">
+    {{ message }}
+  </p-message>
+}
+
+<p-table
+  #table
+  [value]="vehicles()"
+  [loading]="loading()"
+  [paginator]="vehicles().length > 10"
+  [rows]="10"
+  [rowsPerPageOptions]="[10, 25, 50]"
+  [globalFilterFields]="['plate', 'brand', 'model', 'address.street', 'address.city', 'address.zip_code']"
+  dataKey="id"
+  sortField="plate"
+  [sortOrder]="1"
+  stripedRows
+  [tableStyle]="{ 'min-width': '56rem' }"
+>
+  <ng-template #caption>
+    <div class="toolbar">
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-search" />
+        <input pInputText type="search" placeholder="Cerca nella flotta" (input)="search(table, $event)" />
+      </p-iconfield>
+      <span class="count">
+        {{ vehicles().length }} {{ vehicles().length === 1 ? 'veicolo' : 'veicoli' }}
+      </span>
+      <p-button label="Nuovo veicolo" icon="pi pi-plus" (onClick)="openCreate()" />
+    </div>
+  </ng-template>
+
+  <ng-template #header>
+    <tr>
+      <th pSortableColumn="plate">Targa <p-sortIcon field="plate" /></th>
+      <th pSortableColumn="brand">Marca <p-sortIcon field="brand" /></th>
+      <th pSortableColumn="model">Modello <p-sortIcon field="model" /></th>
+      <th pSortableColumn="address.street">Indirizzo <p-sortIcon field="address.street" /></th>
+      <th pSortableColumn="address.city">Città <p-sortIcon field="address.city" /></th>
+      <th pSortableColumn="address.zip_code">CAP <p-sortIcon field="address.zip_code" /></th>
+      <th class="actions-col"><span class="sr-only">Azioni</span></th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-vehicle>
+    <tr>
+      <td><span class="plate">{{ formatPlate(vehicle.plate) }}</span></td>
+      <td>{{ vehicle.brand ?? '—' }}</td>
+      <td>{{ vehicle.model }}</td>
+      <td>{{ vehicle.address.street }}</td>
+      <td>{{ vehicle.address.city }}</td>
+      <td>{{ vehicle.address.zip_code }}</td>
+      <td class="actions-col">
+        <p-button
+          icon="pi pi-pencil"
+          [rounded]="true"
+          [text]="true"
+          severity="secondary"
+          pTooltip="Modifica"
+          tooltipPosition="top"
+          [ariaLabel]="'Modifica ' + formatPlate(vehicle.plate)"
+          (onClick)="openEdit(vehicle)"
+        />
+        <p-button
+          icon="pi pi-trash"
+          [rounded]="true"
+          [text]="true"
+          severity="danger"
+          pTooltip="Elimina"
+          tooltipPosition="top"
+          [ariaLabel]="'Elimina ' + formatPlate(vehicle.plate)"
+          (onClick)="confirmDelete(vehicle)"
+        />
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="7" class="empty">
+        <i class="pi pi-car" aria-hidden="true"></i>
+        <span>Nessun veicolo nella flotta</span>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<app-vehicle-form-dialog [vehicle]="editing()" [(visible)]="formVisible" (saved)="load()" />
+<p-confirmdialog [style]="{ width: '28rem' }" />

@@ -12,6 +12,13 @@ export interface Vehicle {
   address: Address;
 }
 
+export interface VehicleInput {
+  plate: string;
+  brand: string;
+  model: string;
+  address: Address;
+}
+
 export interface VehicleFilters {
   brand?: string;
   model?: string;

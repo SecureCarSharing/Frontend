@@ -1,0 +1,69 @@
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.back {
+  display: inline-block;
+  margin: 0 0 0.5rem -0.75rem;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--p-text-muted-color);
+}
+
+:host ::ng-deep .page-error {
+  margin-bottom: 1rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.count {
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.actions-col {
+  width: 7rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--p-text-muted-color);
+}
+
+.empty .pi {
+  display: block;
+  font-size: 1.75rem;
+  margin-bottom: 0.5rem;
+}

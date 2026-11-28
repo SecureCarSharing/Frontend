@@ -1,0 +1,141 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [header]="isEdit() ? 'Modifica veicolo' : 'Nuovo veicolo'"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '40rem' }"
+  [breakpoints]="{ '768px': '95vw' }"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="vehicle-form" novalidate>
+    @if (generalError(); as error) {
+      <p-message severity="error" icon="pi pi-exclamation-circle">{{ error }}</p-message>
+    }
+
+    <fieldset>
+      <legend>Veicolo</legend>
+      <div class="grid-3">
+        <div class="field">
+          <p-iftalabel>
+            <input
+              pInputText
+              id="vehicle-plate"
+              formControlName="plate"
+              placeholder="AA 000 AA"
+              autocomplete="off"
+              class="uppercase"
+              [invalid]="showError('plate') || !!serverErrors().plate"
+              fluid
+            />
+            <label for="vehicle-plate">Targa</label>
+          </p-iftalabel>
+          @if (showError('plate')) {
+            <p-message severity="error" size="small" variant="simple">
+              {{ hasError('plate', 'required') ? 'La targa è obbligatoria.' : 'Formato atteso: AA 000 AA.' }}
+            </p-message>
+          } @else if (serverErrors().plate; as error) {
+            <p-message severity="error" size="small" variant="simple">{{ error }}</p-message>
+          }
+        </div>
+
+        <div class="field">
+          <p-iftalabel>
+            <input
+              pInputText
+              id="vehicle-brand"
+              formControlName="brand"
+              placeholder="Es. FIAT"
+              autocomplete="off"
+              [invalid]="showError('brand') || !!serverErrors().brand"
+              fluid
+            />
+            <label for="vehicle-brand">Marca</label>
+          </p-iftalabel>
+          @if (showError('brand')) {
+            <p-message severity="error" size="small" variant="simple">
+              {{ hasError('brand', 'required') ? 'La marca è obbligatoria.' : 'Marca non valida (max 30 caratteri).' }}
+            </p-message>
+          } @else if (serverErrors().brand; as error) {
+            <p-message severity="error" size="small" variant="simple">{{ error }}</p-message>
+          }
+        </div>
+
+        <div class="field">
+          <p-iftalabel>
+            <input
+              pInputText
+              id="vehicle-model"
+              formControlName="model"
+              placeholder="Es. Panda"
+              autocomplete="off"
+              [invalid]="showError('model') || !!serverErrors().model"
+              fluid
+            />
+            <label for="vehicle-model">Modello</label>
+          </p-iftalabel>
+          @if (showError('model')) {
+            <p-message severity="error" size="small" variant="simple">
+              {{ hasError('model', 'required') ? 'Il modello è obbligatorio.' : 'Modello non valido (max 50 caratteri).' }}
+            </p-message>
+          } @else if (serverErrors().model; as error) {
+            <p-message severity="error" size="small" variant="simple">{{ error }}</p-message>
+          }
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset formGroupName="address">
+      <legend>Posizione</legend>
+      <div class="address">
+        <div class="field">
+          <p-iftalabel>
+            <input pInputText id="vehicle-street" formControlName="street" [invalid]="showError('address.street')" fluid />
+            <label for="vehicle-street">Via</label>
+          </p-iftalabel>
+          @if (showError('address.street')) {
+            <p-message severity="error" size="small" variant="simple">La via è obbligatoria.</p-message>
+          }
+        </div>
+        <div class="field">
+          <p-iftalabel>
+            <input pInputText id="vehicle-city" formControlName="city" [invalid]="showError('address.city')" fluid />
+            <label for="vehicle-city">Città</label>
+          </p-iftalabel>
+          @if (showError('address.city')) {
+            <p-message severity="error" size="small" variant="simple">La città è obbligatoria.</p-message>
+          }
+        </div>
+        <div class="field">
+          <p-iftalabel>
+            <input
+              pInputText
+              id="vehicle-zip"
+              formControlName="zip_code"
+              inputmode="numeric"
+              maxlength="5"
+              [invalid]="showError('address.zip_code')"
+              fluid
+            />
+            <label for="vehicle-zip">CAP</label>
+          </p-iftalabel>
+          @if (showError('address.zip_code')) {
+            <p-message severity="error" size="small" variant="simple">5 cifre.</p-message>
+          }
+        </div>
+      </div>
+      @if (serverErrors().address; as error) {
+        <p-message severity="error" size="small" variant="simple">{{ error }}</p-message>
+      }
+    </fieldset>
+
+    <div class="actions">
+      <p-button type="button" label="Annulla" severity="secondary" [text]="true" (onClick)="close()" />
+      <p-button
+        type="submit"
+        [label]="isEdit() ? 'Salva modifiche' : 'Aggiungi veicolo'"
+        icon="pi pi-check"
+        [loading]="submitting()"
+      />
+    </div>
+  </form>
+</p-dialog>

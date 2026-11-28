@@ -15,6 +15,7 @@ import { TagModule } from 'primeng/tag';
 import { Vehicle, VehicleFilterKey, VehicleFilters } from '../../vehicles/vehicle.model';
 import { VehicleService, formatPlate } from '../../vehicles/vehicle.service';
 import { ReservationDialog } from '../../reservations/reservation-dialog/reservation-dialog';
+import { AccountMenu } from '../../auth/account-menu/account-menu';
 
 /** Filtri mostrati nella homepage (la targa è supportata dal backend ma non esposta qui). */
 type HomeFilterKey = Exclude<VehicleFilterKey, 'plate'>;
@@ -33,6 +34,7 @@ type FieldErrors = Partial<Record<HomeFilterKey, string>>;
     TableModule,
     TagModule,
     ReservationDialog,
+    AccountMenu,
   ],
   templateUrl: './home.html',
   styleUrl: './home.css',
