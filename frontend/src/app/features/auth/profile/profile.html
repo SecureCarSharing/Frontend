@@ -1,0 +1,30 @@
+<section class="auth-card">
+  <h1>Il mio profilo</h1>
+
+  @if (loading()) {
+    <p class="subtitle">Caricamento profilo in corso...</p>
+  } @else if (errorMessage()) {
+    <div class="alert-error" role="alert">{{ errorMessage() }}</div>
+  } @else if (authService.user(); as user) {
+    <dl class="profile-details">
+      <div class="profile-row">
+        <dt>Nome</dt>
+        <dd>{{ user.name }}</dd>
+      </div>
+      <div class="profile-row">
+        <dt>Cognome</dt>
+        <dd>{{ user.surname }}</dd>
+      </div>
+      <div class="profile-row">
+        <dt>Email</dt>
+        <dd>{{ user.email }}</dd>
+      </div>
+      <div class="profile-row">
+        <dt>Telefono</dt>
+        <dd>{{ user.phone ?? '-' }}</dd>
+      </div>
+    </dl>
+  }
+
+  <button class="btn-secondary" type="button" (click)="logout()">Esci</button>
+</section>
