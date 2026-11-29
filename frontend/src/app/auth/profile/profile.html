@@ -1,0 +1,60 @@
+<div class="auth-wrapper">
+  <p-card styleClass="auth-card">
+    <ng-template #title>Il mio profilo</ng-template>
+    <ng-template #subtitle>{{ auth.user()?.email ?? 'Account utente' }}</ng-template>
+
+    @if (errorMessage()) {
+      <p-message severity="error" styleClass="auth-alert">{{ errorMessage() }}</p-message>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="auth-form">
+      <div class="field">
+        <label for="prof-name">Nome</label>
+        <input id="prof-name" type="text" pInputText formControlName="name" fluid />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small class="field-error">2-50 caratteri con iniziale maiuscola.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="prof-surname">Cognome</label>
+        <input id="prof-surname" type="text" pInputText formControlName="surname" fluid />
+        @if (form.controls.surname.touched && form.controls.surname.invalid) {
+          <small class="field-error">2-50 caratteri con iniziale maiuscola.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="prof-phone">Telefono</label>
+        <input id="prof-phone" type="tel" pInputText formControlName="phone" fluid />
+        @if (form.controls.phone.touched && form.controls.phone.invalid) {
+          <small class="field-error">Numero italiano valido senza spazi.</small>
+        }
+      </div>
+
+      <div class="profile-actions">
+        <p-button
+          type="submit"
+          label="Salva modifiche"
+          icon="pi pi-check"
+          [loading]="loading()"
+          [disabled]="loading()"
+        />
+        <p-button
+          type="button"
+          label="Logout"
+          icon="pi pi-sign-out"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="logout()"
+        />
+      </div>
+    </form>
+
+    <ng-template #footer>
+      <div class="auth-footer">
+        <a routerLink="/">Torna ai veicoli</a>
+      </div>
+    </ng-template>
+  </p-card>
+</div>

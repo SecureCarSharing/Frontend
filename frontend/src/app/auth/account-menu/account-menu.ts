@@ -1,5 +1,6 @@
-import { Component, inject } from '@angular/core';
-import { MenuItem } from 'primeng/api';
+import { Component, computed, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { MenuItem, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { MenuModule } from 'primeng/menu';
 
@@ -7,7 +8,7 @@ import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-account-menu',
-  imports: [ButtonModule, MenuModule],
+  imports: [ButtonModule, MenuModule, RouterLink],
   template: `
     @if (auth.loggedIn()) {
       <p-button
@@ -17,17 +18,25 @@ import { AuthService } from '../auth.service';
         (onClick)="menu.toggle($event)"
       >
         <i class="pi pi-user" aria-hidden="true"></i>
-        <span>Account</span>
+        <span>{{ displayName() }}</span>
         <i class="pi pi-chevron-down chevron" aria-hidden="true"></i>
       </p-button>
     } @else {
-      <p-button label="Login" icon="pi pi-sign-in" (onClick)="auth.login()" />
+      <div class="guest-actions">
+        <p-button label="Registrati" icon="pi pi-user-plus" [outlined]="true" routerLink="/register" />
+        <p-button label="Login" icon="pi pi-sign-in" routerLink="/login" />
+      </div>
     }
     <p-menu #menu id="account-menu" [model]="items" [popup]="true" appendTo="body" />
   `,
   styles: `
     :host {
       display: inline-flex;
+    }
+
+    .guest-actions {
+      display: inline-flex;
+      gap: 0.5rem;
     }
 
     .chevron {
@@ -37,6 +46,29 @@ import { AuthService } from '../auth.service';
 })
 export class AccountMenu {
   protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly messages = inject(MessageService);
 
-  protected readonly items: MenuItem[] = [{ label: 'Gestione Flotta', icon: 'pi pi-car', routerLink: '/flotta' }];
+  protected readonly displayName = computed(() => {
+    const user = this.auth.user();
+    return user ? `${user.name} ${user.surname}` : 'Account';
+  });
+
+  protected readonly items: MenuItem[] = [
+    { label: 'Il mio profilo', icon: 'pi pi-id-card', routerLink: '/profile' },
+    { label: 'Gestione Flotta', icon: 'pi pi-car', routerLink: '/flotta' },
+    { separator: true },
+    { label: 'Logout', icon: 'pi pi-sign-out', command: () => this.logout() },
+  ];
+
+  private logout(): void {
+    this.auth.logout().subscribe(() => {
+      this.messages.add({
+        severity: 'info',
+        summary: 'Disconnesso',
+        detail: 'Sessione terminata.',
+      });
+      void this.router.navigate(['/']);
+    });
+  }
 }

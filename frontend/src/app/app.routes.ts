@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { Layout } from './layout/layout';
+import { authGuard, guestGuard } from './auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -15,6 +16,24 @@ export const routes: Routes = [
         path: 'flotta',
         title: 'Gestione Flotta - Car Sharing',
         loadComponent: () => import('./pages/fleet/fleet').then((m) => m.Fleet),
+      },
+      {
+        path: 'login',
+        title: 'Accedi - Car Sharing',
+        canActivate: [guestGuard],
+        loadComponent: () => import('./auth/login/login').then((m) => m.Login),
+      },
+      {
+        path: 'register',
+        title: 'Registrati - Car Sharing',
+        canActivate: [guestGuard],
+        loadComponent: () => import('./auth/register/register').then((m) => m.Register),
+      },
+      {
+        path: 'profile',
+        title: 'Il mio profilo - Car Sharing',
+        canActivate: [authGuard],
+        loadComponent: () => import('./auth/profile/profile').then((m) => m.Profile),
       },
 
     ],

@@ -1,0 +1,61 @@
+<div class="auth-wrapper">
+  <p-card styleClass="auth-card">
+    <ng-template #title>Accedi</ng-template>
+    <ng-template #subtitle>Inserisci le tue credenziali Car Sharing</ng-template>
+
+    @if (errorMessage()) {
+      <p-message severity="error" styleClass="auth-alert">{{ errorMessage() }}</p-message>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input
+          id="login-email"
+          type="email"
+          pInputText
+          formControlName="email"
+          autocomplete="email"
+          placeholder="mario.rossi@example.com"
+          fluid
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="field-error">Inserisci un indirizzo email valido in minuscolo.</small>
+        }
+      </div>
+
+      <div class="field">
+        <label for="login-password">Password</label>
+        <p-password
+          inputId="login-password"
+          formControlName="password"
+          [feedback]="false"
+          [toggleMask]="true"
+          autocomplete="current-password"
+          fluid
+        />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <small class="field-error">Inserisci una password valida (massimo 64 caratteri).</small>
+        }
+      </div>
+
+      <p-button
+        type="submit"
+        label="Accedi"
+        icon="pi pi-sign-in"
+        [loading]="loading()"
+        [disabled]="loading()"
+        fluid
+      />
+    </form>
+
+    <ng-template #footer>
+      <div class="auth-footer">
+        <span>Non hai un account?</span>
+        <a routerLink="/register">Registrati</a>
+        <span>·</span>
+        <a routerLink="/">Torna ai veicoli</a>
+      </div>
+    </ng-template>
+  </p-card>
+</div>
