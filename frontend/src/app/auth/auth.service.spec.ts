@@ -38,7 +38,6 @@ describe('AuthService & authInterceptor', () => {
     const userReq = httpMock.expectOne('/api/v1/auth/user/');
     expect(userReq.request.headers.get('Authorization')).toBe('Token tok-abc');
     userReq.flush({
-      pk: 3,
       name: 'Mario',
       surname: 'Rossi',
       email: 'mario.rossi@example.com',

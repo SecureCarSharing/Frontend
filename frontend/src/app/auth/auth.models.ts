@@ -17,7 +17,6 @@ export interface AuthTokenResponse {
 }
 
 export interface UserProfile {
-  pk: number;
   name: string;
   surname: string;
   email: string;
