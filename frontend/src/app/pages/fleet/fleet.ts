@@ -16,6 +16,7 @@ import { AccountMenu } from '../../auth/account-menu/account-menu';
 import { Vehicle } from '../../vehicles/vehicle.model';
 import { VehicleService, formatPlate } from '../../vehicles/vehicle.service';
 import { VehicleFormDialog } from './vehicle-form-dialog/vehicle-form-dialog';
+import { fleetErrorMessage } from './fleet-errors';
 
 @Component({
   selector: 'app-fleet',
@@ -58,7 +59,7 @@ export class Fleet implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     this.vehicleService
-      .list()
+      .listAll()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (vehicles) => {
@@ -68,9 +69,7 @@ export class Fleet implements OnInit {
         error: (err: HttpErrorResponse) => {
           this.loading.set(false);
           this.error.set(
-            err.status === 0
-              ? 'Impossibile contattare il server. Verifica che il backend sia avviato.'
-              : `Errore nel caricamento della flotta (HTTP ${err.status}).`,
+            fleetErrorMessage(err) ?? `Errore nel caricamento della flotta (HTTP ${err.status}).`,
           );
         },
       });
@@ -125,10 +124,7 @@ export class Fleet implements OnInit {
           this.messageService.add({
             severity: 'error',
             summary: 'Eliminazione non riuscita',
-            detail:
-              err.status === 0
-                ? 'Impossibile contattare il server.'
-                : `Il backend ha risposto con HTTP ${err.status}.`,
+            detail: fleetErrorMessage(err) ?? `Il backend ha risposto con HTTP ${err.status}.`,
           });
         },
       });

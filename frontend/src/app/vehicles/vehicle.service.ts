@@ -6,34 +6,45 @@ import { Vehicle, VehicleFilters, VehicleInput } from './vehicle.model';
 @Injectable({ providedIn: 'root' })
 export class VehicleService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/v1/vehicles/';
+
+  private readonly customerUrl = '/api/v1/vehicles/';
+
+  private readonly adminUrl = '/api/v1/admin/vehicles/';
 
   list(filters: VehicleFilters = {}): Observable<Vehicle[]> {
-    let params = new HttpParams();
-    for (const [key, value] of Object.entries(filters)) {
-      const trimmed = value?.trim();
-      if (trimmed) {
-        params = params.set(key, trimmed);
-      }
-    }
-    return this.http.get<Vehicle[]>(this.baseUrl, { params });
+    return this.http.get<Vehicle[]>(this.customerUrl, { params: toParams(filters) });
+  }
+
+  listAll(filters: VehicleFilters = {}): Observable<Vehicle[]> {
+    return this.http.get<Vehicle[]>(this.adminUrl, { params: toParams(filters) });
   }
 
   create(vehicle: VehicleInput): Observable<Vehicle> {
-    return this.http.post<Vehicle>(this.baseUrl, vehicle);
+    return this.http.post<Vehicle>(this.adminUrl, vehicle);
   }
 
   update(id: number, vehicle: VehicleInput): Observable<Vehicle> {
-    return this.http.put<Vehicle>(this.detailUrl(id), vehicle);
+    return this.http.put<Vehicle>(this.adminDetailUrl(id), vehicle);
   }
 
   remove(id: number): Observable<void> {
-    return this.http.delete<void>(this.detailUrl(id));
+    return this.http.delete<void>(this.adminDetailUrl(id));
   }
 
-  private detailUrl(id: number): string {
-    return `${this.baseUrl}${id}/`;
+  private adminDetailUrl(id: number): string {
+    return `${this.adminUrl}${id}/`;
   }
+}
+
+function toParams(filters: VehicleFilters): HttpParams {
+  let params = new HttpParams();
+  for (const [key, value] of Object.entries(filters)) {
+    const trimmed = value?.trim();
+    if (trimmed) {
+      params = params.set(key, trimmed);
+    }
+  }
+  return params;
 }
 
 export function formatPlate(plate: string): string {

@@ -17,7 +17,6 @@ import { VehicleService, formatPlate } from '../../vehicles/vehicle.service';
 import { ReservationDialog } from '../../reservations/reservation-dialog/reservation-dialog';
 import { AccountMenu } from '../../auth/account-menu/account-menu';
 
-/** Filtri mostrati nella homepage (la targa è supportata dal backend ma non esposta qui). */
 type HomeFilterKey = Exclude<VehicleFilterKey, 'plate'>;
 type FieldErrors = Partial<Record<HomeFilterKey, string>>;
 
@@ -46,7 +45,6 @@ export class Home implements OnInit {
 
   protected readonly formatPlate = formatPlate;
 
-  // Valori dei campi filtro (corrispondono ai query param di VehicleViewSet).
   protected readonly brand = signal('');
   protected readonly model = signal('');
 
@@ -54,11 +52,11 @@ export class Home implements OnInit {
   protected readonly loading = signal(false);
   protected readonly fieldErrors = signal<FieldErrors>({});
   protected readonly generalError = signal<string | null>(null);
-  /** Veicolo su cui è stato cliccato, da prenotare nel modale. */
+
   protected readonly selectedVehicle = signal<Vehicle | null>(null);
   protected readonly reservationVisible = signal(false);
 
-  /** Filtri effettivamente applicati all'ultima ricerca, mostrati come tag. */
+
   protected readonly activeFilters = signal<{ key: HomeFilterKey; label: string; value: string }[]>(
     [],
   );
@@ -121,7 +119,6 @@ export class Home implements OnInit {
   }
 
   private handleError(err: HttpErrorResponse): void {
-    // Il backend risponde 400 con { "<filtro>": ["messaggio"] } quando un valore non è valido.
     if (err.status === 400 && err.error && typeof err.error === 'object') {
       const errors: FieldErrors = {};
       for (const key of Object.keys(Home.LABELS) as HomeFilterKey[]) {
@@ -138,7 +135,9 @@ export class Home implements OnInit {
     this.generalError.set(
       err.status === 0
         ? 'Impossibile contattare il server. Verifica che il backend sia avviato su localhost:8000.'
-        : `Errore nel caricamento dei veicoli (HTTP ${err.status}).`,
+        : err.status === 401
+          ? 'Sessione scaduta: accedi di nuovo per vedere i veicoli.'
+          : `Errore nel caricamento dei veicoli (HTTP ${err.status}).`,
     );
   }
 }

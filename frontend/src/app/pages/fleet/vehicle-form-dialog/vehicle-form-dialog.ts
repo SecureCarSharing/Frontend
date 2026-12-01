@@ -18,6 +18,7 @@ import { MessageModule } from 'primeng/message';
 
 import { Vehicle, VehicleInput } from '../../../vehicles/vehicle.model';
 import { VehicleService } from '../../../vehicles/vehicle.service';
+import { fleetErrorMessage } from '../fleet-errors';
 
 const PLATE = /^[A-HJ-NPR-TV-Z]{2}\d{3}[A-HJ-NPR-TV-Z]{2}$/;
 const BRAND = /^[A-Za-z][A-Za-z0-9]+(?:(?: |-| & )[A-Za-z0-9]+)*$/;
@@ -171,9 +172,7 @@ export class VehicleFormDialog {
       return;
     }
     this.generalError.set(
-      err.status === 0
-        ? 'Impossibile contattare il server. Verifica che il backend sia avviato.'
-        : `Errore durante il salvataggio (HTTP ${err.status}).`,
+      fleetErrorMessage(err) ?? `Errore durante il salvataggio (HTTP ${err.status}).`,
     );
   }
 }

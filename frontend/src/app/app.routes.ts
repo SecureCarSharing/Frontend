@@ -10,11 +10,13 @@ export const routes: Routes = [
       {
         path: '',
         title: 'Veicoli - Car Sharing',
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/home/home').then((m) => m.Home),
       },
       {
         path: 'flotta',
         title: 'Gestione Flotta - Car Sharing',
+        canActivate: [authGuard],
         loadComponent: () => import('./pages/fleet/fleet').then((m) => m.Fleet),
       },
       {
