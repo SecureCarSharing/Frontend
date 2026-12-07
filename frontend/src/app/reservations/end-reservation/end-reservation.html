@@ -1,0 +1,80 @@
+<div class="end-wrapper">
+  <p-card styleClass="end-card">
+    <ng-template #title>Fine Prenotazione</ng-template>
+    <ng-template #subtitle>Termina il noleggio e aggiorna la posizione di parcheggio del veicolo</ng-template>
+
+    @if (errorMessage()) {
+      <p-message severity="error" styleClass="end-alert">{{ errorMessage() }}</p-message>
+    }
+
+    @if (loading()) {
+      <p>Caricamento prenotazione attiva...</p>
+    } @else if (completedReservation(); as done) {
+      <div class="summary-box">
+        <p-tag value="COMPLETED" severity="success" />
+        <p><strong>Prenotazione #{{ done.id }}</strong> terminata con successo.</p>
+        <p>
+          <strong>Nuova posizione veicolo:</strong>
+          {{ done.dropoff_address?.street }}, {{ done.dropoff_address?.zip_code }} {{ done.dropoff_address?.city }}
+        </p>
+        @if (formattedTotal(); as total) {
+          <p><strong>Totale addebitato:</strong> {{ total }}</p>
+        }
+      </div>
+    } @else if (activeReservation(); as active) {
+      <div class="summary-box">
+        <p-tag value="ACTIVE" severity="info" />
+        <p><strong>Prenotazione #{{ active.id }}</strong> · Veicolo #{{ active.vehicle }}</p>
+        <p>
+          <strong>Posizione di ritiro:</strong>
+          {{ active.pickup_address.street }}, {{ active.pickup_address.zip_code }} {{ active.pickup_address.city }}
+        </p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" class="end-form">
+        <div class="field">
+          <label for="dropoff-street">Via di parcheggio</label>
+          <input id="dropoff-street" type="text" pInputText formControlName="street" placeholder="Via Torino 20" fluid />
+          @if (form.controls.street.touched && form.controls.street.invalid) {
+            <small class="field-error">Inserisci la via di rilascio.</small>
+          }
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="dropoff-city">Città</label>
+            <input id="dropoff-city" type="text" pInputText formControlName="city" placeholder="Milano" fluid />
+            @if (form.controls.city.touched && form.controls.city.invalid) {
+              <small class="field-error">Inserisci la città.</small>
+            }
+          </div>
+
+          <div class="field">
+            <label for="dropoff-zip">CAP</label>
+            <input id="dropoff-zip" type="text" pInputText formControlName="zip_code" placeholder="20123" fluid />
+            @if (form.controls.zip_code.touched && form.controls.zip_code.invalid) {
+              <small class="field-error">CAP di 5 cifre.</small>
+            }
+          </div>
+        </div>
+
+        <p-button
+          type="submit"
+          label="Termina noleggio"
+          icon="pi pi-flag"
+          [loading]="submitting()"
+          [disabled]="submitting()"
+          fluid
+        />
+      </form>
+    } @else {
+      <p-message severity="info">Non hai nessuna prenotazione attiva al momento.</p-message>
+    }
+
+    <ng-template #footer>
+      <div class="end-footer">
+        <a routerLink="/">Torna ai veicoli</a>
+      </div>
+    </ng-template>
+  </p-card>
+</div>

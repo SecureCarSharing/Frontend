@@ -42,9 +42,13 @@ describe('AuthService & authInterceptor', () => {
       surname: 'Rossi',
       email: 'mario.rossi@example.com',
       phone: '3331234567',
+      roles: ['FM'],
     });
 
     expect(service.loggedIn()).toBe(true);
+    expect(service.canManageVehicles()).toBe(true);
+    expect(service.canManageUsers()).toBe(false);
+    expect(service.isAdmin()).toBe(false);
     expect(loadedEmail).toBe('mario.rossi@example.com');
 
     service.logout().subscribe();

@@ -1,0 +1,60 @@
+<div class="users-wrapper">
+  <p-card>
+    <ng-template #title>Gestione Utenti</ng-template>
+    <ng-template #subtitle>Amministrazione ruoli (Admin, Fleet Manager, HR) e stato account</ng-template>
+
+    @if (errorMessage()) {
+      <p-message severity="error" styleClass="users-alert">{{ errorMessage() }}</p-message>
+    }
+
+    <p-table [value]="users()" [loading]="loading()" [tableStyle]="{ 'min-width': '48rem' }">
+      <ng-template #header>
+        <tr>
+          <th>Utente</th>
+          <th>Email</th>
+          <th>Stato</th>
+          <th>Ruoli</th>
+          <th>Azioni</th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-user>
+        <tr>
+          <td>{{ user.name }} {{ user.surname }}</td>
+          <td>{{ user.email }}</td>
+          <td>
+            <p-tag [value]="user.is_active ? 'Attivo' : 'Disattivato'" [severity]="user.is_active ? 'success' : 'danger'" />
+          </td>
+          <td>
+            <div class="role-buttons">
+              @for (role of availableRoles; track role) {
+                <p-button
+                  [label]="role"
+                  size="small"
+                  [outlined]="!user.roles.includes(role)"
+                  [disabled]="!canToggleRole(user, role)"
+                  (onClick)="toggleRole(user, role)"
+                />
+              }
+            </div>
+          </td>
+          <td>
+            <p-button
+              [label]="user.is_active ? 'Disattiva' : 'Attiva'"
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              [disabled]="user.roles.includes('ADMIN') && !auth.isAdmin()"
+              (onClick)="toggleActive(user)"
+            />
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+
+    <ng-template #footer>
+      <div class="users-footer">
+        <a routerLink="/">Torna ai veicoli</a>
+      </div>
+    </ng-template>
+  </p-card>
+</div>

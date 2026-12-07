@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { Layout } from './layout/layout';
-import { authGuard, guestGuard } from './auth/auth.guard';
+import { authGuard, guestGuard, roleGuard } from './auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -10,14 +10,26 @@ export const routes: Routes = [
       {
         path: '',
         title: 'Veicoli - Car Sharing',
-        canActivate: [authGuard],
         loadComponent: () => import('./pages/home/home').then((m) => m.Home),
       },
       {
         path: 'flotta',
-        title: 'Gestione Flotta - Car Sharing',
-        canActivate: [authGuard],
+        title: 'Gestione Veicoli - Car Sharing',
+        canActivate: [roleGuard(['ADMIN', 'FM'])],
         loadComponent: () => import('./pages/fleet/fleet').then((m) => m.Fleet),
+      },
+      {
+        path: 'utenti',
+        title: 'Gestione Utenti - Car Sharing',
+        canActivate: [roleGuard(['ADMIN', 'HR'])],
+        loadComponent: () => import('./auth/users-admin/users-admin').then((m) => m.UsersAdmin),
+      },
+      {
+        path: 'reservations/end',
+        title: 'Fine Prenotazione - Car Sharing',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./reservations/end-reservation/end-reservation').then((m) => m.EndReservation),
       },
       {
         path: 'login',
@@ -37,7 +49,6 @@ export const routes: Routes = [
         canActivate: [authGuard],
         loadComponent: () => import('./auth/profile/profile').then((m) => m.Profile),
       },
-
     ],
   },
   { path: '**', redirectTo: '' },

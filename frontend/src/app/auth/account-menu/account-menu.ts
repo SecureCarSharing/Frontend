@@ -27,7 +27,7 @@ import { AuthService } from '../auth.service';
         <p-button label="Login" icon="pi pi-sign-in" routerLink="/login" />
       </div>
     }
-    <p-menu #menu id="account-menu" [model]="items" [popup]="true" appendTo="body" />
+    <p-menu #menu id="account-menu" [model]="items()" [popup]="true" appendTo="body" />
   `,
   styles: `
     :host {
@@ -54,12 +54,21 @@ export class AccountMenu {
     return user ? `${user.name} ${user.surname}` : 'Account';
   });
 
-  protected readonly items: MenuItem[] = [
-    { label: 'Il mio profilo', icon: 'pi pi-id-card', routerLink: '/profile' },
-    { label: 'Gestione Flotta', icon: 'pi pi-car', routerLink: '/flotta' },
-    { separator: true },
-    { label: 'Logout', icon: 'pi pi-sign-out', command: () => this.logout() },
-  ];
+  protected readonly items = computed<MenuItem[]>(() => {
+    const entries: MenuItem[] = [
+      { label: 'Il mio profilo', icon: 'pi pi-id-card', routerLink: '/profile' },
+      { label: 'Fine Prenotazione', icon: 'pi pi-flag', routerLink: '/reservations/end' },
+    ];
+    if (this.auth.canManageVehicles()) {
+      entries.push({ label: 'Gestione Veicoli', icon: 'pi pi-car', routerLink: '/flotta' });
+    }
+    if (this.auth.canManageUsers()) {
+      entries.push({ label: 'Gestione Utenti', icon: 'pi pi-users', routerLink: '/utenti' });
+    }
+    entries.push({ separator: true });
+    entries.push({ label: 'Logout', icon: 'pi pi-sign-out', command: () => this.logout() });
+    return entries;
+  });
 
   private logout(): void {
     this.auth.logout().subscribe(() => {

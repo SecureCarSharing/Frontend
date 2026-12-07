@@ -8,6 +8,7 @@ import {
   RegisterRequest,
   UpdateProfileRequest,
   UserProfile,
+  UserRole,
 } from './auth.models';
 
 const TOKEN_STORAGE_KEY = 'car_sharing_auth_token';
@@ -24,6 +25,14 @@ export class AuthService {
   readonly token = this._token.asReadonly();
   readonly user = this._user.asReadonly();
   readonly loggedIn = computed(() => this._token() !== null);
+  readonly roles = computed<UserRole[]>(() => this._user()?.roles ?? []);
+  readonly isAdmin = computed(() => this.roles().includes('ADMIN'));
+  readonly canManageVehicles = computed(
+    () => this.roles().includes('ADMIN') || this.roles().includes('FM'),
+  );
+  readonly canManageUsers = computed(
+    () => this.roles().includes('ADMIN') || this.roles().includes('HR'),
+  );
 
   constructor() {
     if (this._token()) {
@@ -31,6 +40,11 @@ export class AuthService {
         error: () => this.clearSession(),
       });
     }
+  }
+
+  hasAnyRole(allowed: readonly UserRole[]): boolean {
+    const current = this.roles();
+    return allowed.some((role) => current.includes(role));
   }
 
   login(payload: LoginRequest): Observable<UserProfile | null> {
