@@ -27,6 +27,15 @@ export const routes: Routes = [
           import('./pages/my-reservations/my-reservations').then((m) => m.MyReservations),
       },
       {
+        path: 'gestione-prenotazioni',
+        title: 'Gestione Prenotazioni - Car Sharing',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./pages/manage-reservations/manage-reservations').then(
+            (m) => m.ManageReservations,
+          ),
+      },
+      {
         path: 'login',
         title: 'Accedi - Car Sharing',
         canActivate: [guestGuard],

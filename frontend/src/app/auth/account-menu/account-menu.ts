@@ -58,6 +58,7 @@ export class AccountMenu {
     { label: 'Il mio profilo', icon: 'pi pi-id-card', routerLink: '/profile' },
     { label: 'Le mie prenotazioni', icon: 'pi pi-calendar', routerLink: '/prenotazioni' },
     { label: 'Gestione Flotta', icon: 'pi pi-car', routerLink: '/flotta' },
+    { label: 'Gestione Prenotazioni', icon: 'pi pi-list-check', routerLink: '/gestione-prenotazioni' },
     { separator: true },
     { label: 'Logout', icon: 'pi pi-sign-out', command: () => this.logout() },
   ];

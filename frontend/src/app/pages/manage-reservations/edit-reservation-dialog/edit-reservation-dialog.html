@@ -1,0 +1,134 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [header]="'Modifica prenotazione #' + (reservation()?.id ?? '')"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '40rem' }"
+  [breakpoints]="{ '768px': '95vw' }"
+>
+  @if (reservation(); as current) {
+    <form class="edit-form" (ngSubmit)="save()" novalidate>
+      <dl class="summary">
+        <div>
+          <dt>Utente</dt>
+          <dd>
+            {{ current.user.name }} {{ current.user.surname }}
+            <span class="muted">· {{ current.user.email }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Veicolo attuale</dt>
+          <dd>
+            <span class="plate">{{ formatPlate(current.vehicle.plate) }}</span>
+            {{ vehicleName(current.vehicle) }}
+          </dd>
+        </div>
+        <div>
+          <dt>Stato</dt>
+          <dd class="status">
+            @if (statusTag(); as tag) {
+              <p-tag [value]="tag.label" [severity]="tag.severity" />
+            }
+            @if (current.status === 'RESERVED') {
+              <span class="countdown" [class.expired]="secondsLeft() === 0">
+                <i class="pi pi-clock" aria-hidden="true"></i>
+                @if (secondsLeft() > 0) {
+                  scade tra <strong>{{ formatCountdown(secondsLeft()) }}</strong>
+                } @else {
+                  scaduta
+                }
+              </span>
+            }
+          </dd>
+        </div>
+      </dl>
+
+      @if (error(); as message) {
+        <p-message severity="error" icon="pi pi-exclamation-circle">{{ message }}</p-message>
+      } @else if (!stillOpen()) {
+        <p-message severity="warn" icon="pi pi-info-circle">
+          La prenotazione non è più modificabile.
+        </p-message>
+      }
+
+      <fieldset>
+        <legend>Nuovo veicolo</legend>
+        @if (canChangeVehicle()) {
+          <p-select
+            inputId="edit-vehicle"
+            name="vehicle"
+            [options]="vehicleOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="true"
+            filterBy="label"
+            [showClear]="true"
+            [loading]="loadingVehicles()"
+            placeholder="Lascia il veicolo attuale"
+            emptyMessage="Nessun veicolo disponibile al momento."
+            emptyFilterMessage="Nessun veicolo trovato."
+            ariaLabel="Nuovo veicolo"
+            appendTo="body"
+            [(ngModel)]="vehicleId"
+            fluid
+          />
+          <small class="muted"
+            >Il ritiro si sposta all’indirizzo del nuovo veicolo; la scadenza non cambia.</small
+          >
+        } @else {
+          <p class="muted note">
+            Il veicolo si può cambiare solo prima dell’avvio della corsa e della scadenza.
+          </p>
+        }
+      </fieldset>
+
+      <fieldset>
+        <legend>Tariffa</legend>
+        <p-iftalabel>
+          <p-inputnumber
+            inputId="edit-tariff"
+            name="tariff"
+            [min]="minTariff"
+            [max]="maxTariff"
+            [showButtons]="true"
+            [useGrouping]="false"
+            suffix=" cent/min"
+            [disabled]="!stillOpen()"
+            [invalid]="!tariffValid()"
+            [(ngModel)]="tariff"
+            fluid
+          />
+          <label for="edit-tariff">Centesimi al minuto</label>
+        </p-iftalabel>
+        @if (tariffValid()) {
+          <small class="muted">
+            {{ formatTariff(tariff()!) }}, applicata a tutta la corsa: il prezzo si calcola alla
+            fine.
+          </small>
+        } @else {
+          <p-message severity="error" size="small" variant="simple">
+            Tra {{ minTariff }} e {{ maxTariff }} centesimi al minuto.
+          </p-message>
+        }
+      </fieldset>
+
+      <div class="actions">
+        <p-button
+          type="button"
+          label="Indietro"
+          severity="secondary"
+          [text]="true"
+          (onClick)="close()"
+        />
+        <p-button
+          type="submit"
+          label="Salva modifiche"
+          icon="pi pi-check"
+          [disabled]="!canSave()"
+          [loading]="submitting()"
+        />
+      </div>
+    </form>
+  }
+</p-dialog>

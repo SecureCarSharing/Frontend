@@ -12,6 +12,8 @@ export function reservationErrorMessage(err: HttpErrorResponse): string {
       return 'Impossibile contattare il server. Verifica che il backend sia avviato.';
     case 401:
       return 'Sessione scaduta: accedi di nuovo.';
+    case 403:
+      return 'Non hai i permessi per gestire le prenotazioni: serve un account amministratore.';
     case 404:
       return 'Prenotazione non trovata.';
     case 400:
