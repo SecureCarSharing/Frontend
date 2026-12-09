@@ -1,0 +1,180 @@
+<section class="page-header">
+  <p-button
+    label="Veicoli"
+    icon="pi pi-arrow-left"
+    [text]="true"
+    size="small"
+    class="back"
+    routerLink="/"
+  />
+  <div class="title-row">
+    <h1>Le mie prenotazioni</h1>
+    <app-account-menu />
+  </div>
+  <p class="subtitle">Consulta, modifica o annulla le tue prenotazioni</p>
+</section>
+
+@if (error(); as message) {
+  <p-message severity="error" icon="pi pi-exclamation-circle" styleClass="page-error">
+    {{ message }}
+  </p-message>
+}
+
+@for (reservation of current(); track reservation.id) {
+  <section class="current" aria-label="Prenotazione attuale">
+    <div class="current-head">
+      <p-tag [value]="statusTag(reservation).label" [severity]="statusTag(reservation).severity" />
+      @if (reservation.status === 'RESERVED') {
+        @if (secondsLeft(reservation) > 0) {
+          <span class="countdown" role="timer">
+            <i class="pi pi-clock" aria-hidden="true"></i>
+            Scade tra <strong>{{ formatCountdown(secondsLeft(reservation)) }}</strong>
+          </span>
+        } @else {
+          <span class="countdown expired">
+            <i class="pi pi-clock" aria-hidden="true"></i> Scaduta
+          </span>
+        }
+      } @else {
+        <span class="muted">Corsa iniziata il {{ formatDateTime(reservation.starts_at) }}</span>
+      }
+    </div>
+
+    <p class="current-vehicle">
+      <span class="plate">{{ formatPlate(reservation.vehicle.plate) }}</span>
+      <strong>{{ vehicleName(reservation.vehicle) }}</strong>
+    </p>
+
+    <dl class="details">
+      <div>
+        <dt>Ritiro</dt>
+        <dd>{{ formatAddress(reservation.pickup_address) }}</dd>
+      </div>
+      <div>
+        <dt>Tariffa</dt>
+        <dd>{{ formatCents(reservation.cents_per_minute) }}/min</dd>
+      </div>
+      <div>
+        <dt>Prenotata il</dt>
+        <dd>{{ formatDateTime(reservation.created_at) }}</dd>
+      </div>
+    </dl>
+
+    @if (canManage(reservation)) {
+      <div class="actions">
+        <p-button
+          label="Cambia veicolo"
+          icon="pi pi-sync"
+          [outlined]="true"
+          (onClick)="openChange(reservation)"
+        />
+        <p-button
+          label="Annulla prenotazione"
+          icon="pi pi-times"
+          severity="danger"
+          [outlined]="true"
+          [loading]="cancellingId() === reservation.id"
+          (onClick)="confirmCancel(reservation)"
+        />
+      </div>
+    } @else if (reservation.status === 'ACTIVE') {
+      <p class="muted">La corsa è in corso: non può più essere modificata né annullata.</p>
+    }
+  </section>
+}
+
+@if (loaded() && reservations().length === 0) {
+  <section class="no-reservations">
+    <i class="pi pi-calendar" aria-hidden="true"></i>
+    <p>Non hai ancora nessuna prenotazione.</p>
+    <p-button label="Scegli un veicolo" icon="pi pi-car" routerLink="/" />
+  </section>
+} @else {
+  <p-table
+    [value]="history()"
+    [loading]="loading()"
+    [paginator]="history().length > 10"
+    [rows]="10"
+    [rowsPerPageOptions]="[10, 25, 50]"
+    dataKey="id"
+    stripedRows
+    [tableStyle]="{ 'min-width': '56rem' }"
+  >
+    <ng-template #caption>
+      <div class="toolbar">
+        <h2>Storico</h2>
+        <span class="count">
+          {{ history().length }} {{ history().length === 1 ? 'prenotazione' : 'prenotazioni' }}
+        </span>
+        <p-button
+          label="Aggiorna"
+          icon="pi pi-refresh"
+          severity="secondary"
+          [text]="true"
+          [disabled]="loading()"
+          (onClick)="load()"
+        />
+      </div>
+    </ng-template>
+
+    <ng-template #header>
+      <tr>
+        <th>Veicolo</th>
+        <th>Stato</th>
+        <th>Prenotata il</th>
+        <th>Corsa</th>
+        <th>Ritiro / Riconsegna</th>
+        <th class="amount">Importo</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-reservation>
+      <tr>
+        <td>
+          <span class="plate">{{ formatPlate(reservation.vehicle.plate) }}</span>
+          <div class="muted">{{ vehicleName(reservation.vehicle) }}</div>
+        </td>
+        <td>
+          <p-tag
+            [value]="statusTag(reservation).label"
+            [severity]="statusTag(reservation).severity"
+          />
+        </td>
+        <td>{{ formatDateTime(reservation.created_at) }}</td>
+        <td>
+          @if (reservation.starts_at) {
+            <div>{{ formatDateTime(reservation.starts_at) }}</div>
+            @if (reservation.ends_at) {
+              <div class="muted">→ {{ formatDateTime(reservation.ends_at) }}</div>
+            }
+          } @else {
+            —
+          }
+        </td>
+        <td>
+          <div>{{ formatAddress(reservation.pickup_address) }}</div>
+          @if (reservation.dropoff_address) {
+            <div class="muted">→ {{ formatAddress(reservation.dropoff_address) }}</div>
+          }
+        </td>
+        <td class="amount">
+          {{ reservation.total_cents === null ? '—' : formatCents(reservation.total_cents) }}
+        </td>
+      </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="6" class="empty">Nessuna prenotazione conclusa o annullata.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+}
+
+<app-change-vehicle-dialog
+  [reservation]="changing()"
+  [secondsLeft]="changingSecondsLeft()"
+  [(visible)]="changeVisible"
+  (changed)="replace($event)"
+/>
+<p-confirmdialog [style]="{ width: '28rem' }" />

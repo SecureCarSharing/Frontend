@@ -1,4 +1,4 @@
-import { Address } from '../vehicles/vehicle.model';
+import { Address, Vehicle } from '../vehicles/vehicle.model';
 
 
 export interface ReservationCreate {
@@ -9,8 +9,19 @@ export interface ReservationCreate {
   dropoff_address: Address;
 }
 
-export interface Reservation extends ReservationCreate {
+export type ReservationStatus = 'RESERVED' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
+
+export interface Reservation {
   id: number;
+  vehicle: Vehicle;
+  status: ReservationStatus;
+  pickup_address: Address;
+  dropoff_address: Address | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  expires_at: string | null;
+  cents_per_minute: number;
+  total_cents: number | null;
   created_at: string;
   updated_at: string;
 }

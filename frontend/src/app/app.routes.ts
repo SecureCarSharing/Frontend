@@ -20,6 +20,13 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/fleet/fleet').then((m) => m.Fleet),
       },
       {
+        path: 'prenotazioni',
+        title: 'Le mie prenotazioni - Car Sharing',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./pages/my-reservations/my-reservations').then((m) => m.MyReservations),
+      },
+      {
         path: 'login',
         title: 'Accedi - Car Sharing',
         canActivate: [guestGuard],

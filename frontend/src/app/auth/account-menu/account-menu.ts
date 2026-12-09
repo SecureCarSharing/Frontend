@@ -56,6 +56,7 @@ export class AccountMenu {
 
   protected readonly items: MenuItem[] = [
     { label: 'Il mio profilo', icon: 'pi pi-id-card', routerLink: '/profile' },
+    { label: 'Le mie prenotazioni', icon: 'pi pi-calendar', routerLink: '/prenotazioni' },
     { label: 'Gestione Flotta', icon: 'pi pi-car', routerLink: '/flotta' },
     { separator: true },
     { label: 'Logout', icon: 'pi pi-sign-out', command: () => this.logout() },
