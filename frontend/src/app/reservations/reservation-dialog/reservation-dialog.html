@@ -1,9 +1,50 @@
 <p-dialog
   [visible]="visible()"
   (visibleChange)="visible.set($event)"
+  header="Prenota veicolo"
   [modal]="true"
   [draggable]="false"
   [dismissableMask]="true"
   [style]="{ width: '42rem' }"
   [breakpoints]="{ '768px': '95vw' }"
-/>
+>
+  @if (vehicle(); as current) {
+    <p class="vehicle">
+      <span class="plate">{{ formatPlate(current.plate) }}</span>
+      <strong>{{ vehicleName(current) }}</strong>
+    </p>
+
+    <dl class="details">
+      <div>
+        <dt>Ritiro</dt>
+        <dd>{{ formatAddress(current.address) }}</dd>
+      </div>
+      <div>
+        <dt>Tariffa</dt>
+        <dd>{{ tariff }}</dd>
+      </div>
+    </dl>
+
+    <p class="hint">
+      Il prezzo si calcola a fine corsa in base ai minuti di noleggio. Dopo la prenotazione hai
+      pochi minuti per avviare il noleggio da “Le mie prenotazioni”, altrimenti scade.
+    </p>
+  }
+
+  @if (error(); as message) {
+    <p-message severity="error" icon="pi pi-exclamation-circle" styleClass="dialog-error">
+      {{ message }}
+    </p-message>
+  }
+
+  <ng-template #footer>
+    <p-button label="Indietro" severity="secondary" [text]="true" (onClick)="close()" />
+    <p-button
+      label="Prenota"
+      icon="pi pi-check"
+      [disabled]="!vehicle()"
+      [loading]="submitting()"
+      (onClick)="confirm()"
+    />
+  </ng-template>
+</p-dialog>

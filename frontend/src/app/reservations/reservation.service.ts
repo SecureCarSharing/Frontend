@@ -19,6 +19,10 @@ export class ReservationService {
     return this.http.post<Reservation>(this.baseUrl, reservation);
   }
 
+  start(id: number): Observable<Reservation> {
+    return this.http.patch<Reservation>(`${this.detailUrl(id)}start/`, {});
+  }
+
   listMine(): Observable<Reservation[]> {
     return this.http.get<Reservation[]>(this.baseUrl);
   }

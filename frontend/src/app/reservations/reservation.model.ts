@@ -3,10 +3,6 @@ import { Address, Vehicle } from '../vehicles/vehicle.model';
 
 export interface ReservationCreate {
   vehicle: number;
-  starts_at: string;
-  ends_at: string;
-  pickup_address: Address;
-  dropoff_address: Address;
 }
 
 export type ReservationStatus = 'RESERVED' | 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
