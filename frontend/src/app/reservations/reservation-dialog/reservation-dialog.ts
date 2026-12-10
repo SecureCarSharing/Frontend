@@ -59,7 +59,13 @@ export class ReservationDialog {
     });
   }
 
+  protected onVisibleChange(next: boolean): void {
+    if (!next && this.submitting()) return;
+    this.visible.set(next);
+  }
+
   protected close(): void {
+    if (this.submitting()) return;
     this.visible.set(false);
   }
 

@@ -1,10 +1,12 @@
 <p-dialog
   [visible]="visible()"
-  (visibleChange)="visible.set($event)"
+  (visibleChange)="onVisibleChange($event)"
   header="Prenota veicolo"
   [modal]="true"
   [draggable]="false"
-  [dismissableMask]="true"
+  [closable]="!submitting()"
+  [dismissableMask]="false"
+  [closeOnEscape]="false"
   [style]="{ width: '42rem' }"
   [breakpoints]="{ '768px': '95vw' }"
 >
@@ -38,7 +40,13 @@
   }
 
   <ng-template #footer>
-    <p-button label="Indietro" severity="secondary" [text]="true" (onClick)="close()" />
+    <p-button
+      label="Indietro"
+      severity="secondary"
+      [text]="true"
+      [disabled]="submitting()"
+      (onClick)="close()"
+    />
     <p-button
       label="Prenota"
       icon="pi pi-check"
