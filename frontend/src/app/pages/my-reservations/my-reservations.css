@@ -1,0 +1,124 @@
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.back {
+  display: inline-block;
+  margin: 0 0 0.5rem -0.75rem;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--p-text-muted-color);
+}
+
+.muted {
+  color: var(--p-text-muted-color);
+}
+
+:host ::ng-deep .page-error {
+  margin-bottom: 1rem;
+}
+
+.current,
+.no-reservations {
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+}
+
+.current {
+  border-left: 4px solid var(--p-primary-color);
+}
+
+.current-head,
+.current-vehicle,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.current-vehicle {
+  margin: 1rem 0;
+  font-size: 1.125rem;
+}
+
+.countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.countdown.expired {
+  color: var(--p-red-500);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+
+.details dt {
+  font-size: 0.875rem;
+  color: var(--p-text-muted-color);
+}
+
+.details dd {
+  margin: 0.125rem 0 0;
+}
+
+.no-reservations {
+  text-align: center;
+  color: var(--p-text-muted-color);
+}
+
+.no-reservations .pi {
+  font-size: 1.75rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.toolbar h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.count {
+  margin-right: auto;
+  color: var(--p-text-muted-color);
+}
+
+.amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--p-text-muted-color);
+}

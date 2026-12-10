@@ -57,6 +57,7 @@ export class AccountMenu {
   protected readonly items = computed<MenuItem[]>(() => {
     const entries: MenuItem[] = [
       { label: 'Il mio profilo', icon: 'pi pi-id-card', routerLink: '/profile' },
+      { label: 'Le mie prenotazioni', icon: 'pi pi-calendar', routerLink: '/prenotazioni' },
       { label: 'Fine Prenotazione', icon: 'pi pi-flag', routerLink: '/reservations/end' },
     ];
     if (this.auth.canManageVehicles()) {
@@ -64,6 +65,9 @@ export class AccountMenu {
     }
     if (this.auth.canManageUsers()) {
       entries.push({ label: 'Gestione Utenti', icon: 'pi pi-users', routerLink: '/utenti' });
+    }
+    if (this.auth.isAdmin()) {
+      entries.push({ label: 'Gestione Prenotazioni', icon: 'pi pi-list-check', routerLink: '/gestione-prenotazioni' });
     }
     entries.push({ separator: true });
     entries.push({ label: 'Logout', icon: 'pi pi-sign-out', command: () => this.logout() });

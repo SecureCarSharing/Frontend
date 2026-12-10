@@ -24,7 +24,7 @@
     } @else if (activeReservation(); as active) {
       <div class="summary-box">
         <p-tag value="ACTIVE" severity="info" />
-        <p><strong>Prenotazione #{{ active.id }}</strong> · Veicolo #{{ active.vehicle }}</p>
+        <p><strong>Prenotazione #{{ active.id }}</strong> · {{ active.vehicle.brand }} {{ active.vehicle.model }} ({{ active.vehicle.plate }})</p>
         <p>
           <strong>Posizione di ritiro:</strong>
           {{ active.pickup_address.street }}, {{ active.pickup_address.zip_code }} {{ active.pickup_address.city }}

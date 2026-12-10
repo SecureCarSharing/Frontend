@@ -1,0 +1,105 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  header="Cambia veicolo"
+  [modal]="true"
+  [draggable]="false"
+  [style]="{ width: '48rem' }"
+  [breakpoints]="{ '768px': '95vw' }"
+>
+  @if (reservation(); as current) {
+    <div class="summary">
+      <p>
+        Veicolo attuale: <strong>{{ vehicleName(current.vehicle) }}</strong>
+        <span class="plate">{{ formatPlate(current.vehicle.plate) }}</span>
+      </p>
+      <p class="countdown" [class.expired]="secondsLeft() === 0">
+        <i class="pi pi-clock" aria-hidden="true"></i>
+        @if (secondsLeft() > 0) {
+          Tempo rimasto: <strong>{{ formatCountdown(secondsLeft()) }}</strong>
+        } @else {
+          La prenotazione è scaduta.
+        }
+      </p>
+      <p class="hint">
+        Il ritiro si sposterà all’indirizzo del nuovo veicolo. La scadenza della prenotazione non
+        cambia.
+      </p>
+    </div>
+  }
+
+  @if (error(); as message) {
+    <p-message severity="error" icon="pi pi-exclamation-circle" styleClass="dialog-error">
+      {{ message }}
+    </p-message>
+  }
+
+  <p-table
+    #table
+    [value]="vehicles()"
+    [loading]="loading()"
+    selectionMode="single"
+    [(selection)]="selected"
+    [globalFilterFields]="['plate', 'brand', 'model', 'address.street', 'address.city']"
+    dataKey="id"
+    sortField="plate"
+    [sortOrder]="1"
+    [scrollable]="true"
+    scrollHeight="18rem"
+  >
+    <ng-template #caption>
+      <p-iconfield>
+        <p-inputicon styleClass="pi pi-search" />
+        <input
+          pInputText
+          type="search"
+          placeholder="Cerca tra i veicoli disponibili"
+          aria-label="Cerca tra i veicoli disponibili"
+          (input)="search(table, $event)"
+        />
+      </p-iconfield>
+    </ng-template>
+
+    <ng-template #header>
+      <tr>
+        <th class="select-col"><span class="sr-only">Seleziona</span></th>
+        <th>Targa</th>
+        <th>Veicolo</th>
+        <th>Indirizzo</th>
+      </tr>
+    </ng-template>
+
+    <ng-template #body let-vehicle>
+      <tr [pSelectableRow]="vehicle">
+        <td class="select-col">
+          <p-tableRadioButton
+            [value]="vehicle"
+            [ariaLabel]="'Scegli ' + formatPlate(vehicle.plate)"
+          />
+        </td>
+        <td>
+          <span class="plate">{{ formatPlate(vehicle.plate) }}</span>
+        </td>
+        <td>{{ vehicleName(vehicle) }}</td>
+        <td>{{ vehicle.address.street }}, {{ vehicle.address.city }}</td>
+      </tr>
+    </ng-template>
+
+    <ng-template #emptymessage>
+      <tr>
+        <td colspan="4" class="empty">Nessun veicolo disponibile al momento.</td>
+      </tr>
+    </ng-template>
+  </p-table>
+
+  <ng-template #footer>
+    <p-button label="Indietro" severity="secondary" [text]="true" (onClick)="close()" />
+    <p-button
+      label="Conferma cambio"
+      icon="pi pi-check"
+      [disabled]="!selected() || secondsLeft() === 0"
+      [loading]="submitting()"
+      (onClick)="confirm()"
+    />
+  </ng-template>
+</p-dialog>

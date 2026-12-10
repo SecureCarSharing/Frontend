@@ -9,7 +9,7 @@ import { InputTextModule } from 'primeng/inputtext';
 import { MessageModule } from 'primeng/message';
 import { TagModule } from 'primeng/tag';
 
-import { UserReservation } from '../reservation.model';
+import { Reservation } from '../reservation.model';
 import { ReservationService } from '../reservation.service';
 
 @Component({
@@ -26,8 +26,8 @@ export class EndReservation implements OnInit {
   protected readonly loading = signal(false);
   protected readonly submitting = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
-  protected readonly activeReservation = signal<UserReservation | null>(null);
-  protected readonly completedReservation = signal<UserReservation | null>(null);
+  protected readonly activeReservation = signal<Reservation | null>(null);
+  protected readonly completedReservation = signal<Reservation | null>(null);
 
   protected readonly formattedTotal = computed(() => {
     const cents = this.completedReservation()?.total_cents;

@@ -1,0 +1,49 @@
+.summary {
+  margin-bottom: 1rem;
+}
+
+.summary p {
+  margin: 0 0 0.5rem;
+}
+
+.summary .plate {
+  margin-left: 0.5rem;
+}
+
+.countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.countdown.expired {
+  color: var(--p-red-500);
+}
+
+.hint {
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+
+:host ::ng-deep .dialog-error {
+  margin-bottom: 1rem;
+}
+
+.select-col {
+  width: 3rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.empty {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--p-text-muted-color);
+}
