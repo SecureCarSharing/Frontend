@@ -44,3 +44,14 @@ export function vehicleName(vehicle: Vehicle): string {
 export function formatAddress(address: Address): string {
   return `${address.street}, ${[address.zip_code, address.city].filter(Boolean).join(' ')}`;
 }
+
+export function formatTariff(centsPerMinute: number): string {
+  return `${formatCents(centsPerMinute)}/min`;
+}
+
+export function toIsoDay(date: Date | null): string | null {
+  if (!date) return null;
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}

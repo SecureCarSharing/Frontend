@@ -25,3 +25,27 @@ export interface Reservation {
   created_at: string;
   updated_at: string;
 }
+
+export interface ReservationUser {
+  id: number;
+  email: string;
+  name: string;
+  surname: string;
+}
+
+export interface AdminReservation extends Reservation {
+  user: ReservationUser;
+}
+
+export interface ReservationFilters {
+  user?: string;
+  vehicle?: string;
+  status?: ReservationStatus | null;
+  date_from?: string | null;
+  date_to?: string | null;
+}
+
+export interface AdminReservationChange {
+  vehicle?: number;
+  cents_per_minute?: number;
+}

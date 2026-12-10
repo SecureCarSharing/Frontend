@@ -1,0 +1,249 @@
+<section class="page-header">
+  <p-button
+    label="Veicoli"
+    icon="pi pi-arrow-left"
+    [text]="true"
+    size="small"
+    class="back"
+    routerLink="/"
+  />
+  <div class="title-row">
+    <h1>Gestione Prenotazioni</h1>
+    <app-account-menu />
+  </div>
+  <p class="subtitle">
+    Tutte le prenotazioni: cerca per utente, veicolo o data, modificale o annullale
+  </p>
+</section>
+
+<form class="filters" (ngSubmit)="applyFilters()" aria-label="Filtri">
+  <p-iftalabel>
+    <input
+      pInputText
+      id="filter-user"
+      name="user"
+      type="search"
+      placeholder="Nome, cognome o email"
+      autocomplete="off"
+      [(ngModel)]="userFilter"
+      fluid
+    />
+    <label for="filter-user">Utente</label>
+  </p-iftalabel>
+
+  <p-iftalabel>
+    <input
+      pInputText
+      id="filter-vehicle"
+      name="vehicle"
+      type="search"
+      placeholder="Targa, marca o modello"
+      autocomplete="off"
+      [(ngModel)]="vehicleFilter"
+      fluid
+    />
+    <label for="filter-vehicle">Veicolo</label>
+  </p-iftalabel>
+
+  <p-iftalabel>
+    <p-select
+      inputId="filter-status"
+      name="status"
+      [options]="statusOptions"
+      optionLabel="label"
+      optionValue="value"
+      placeholder="Tutti"
+      [showClear]="true"
+      [(ngModel)]="statusFilter"
+      fluid
+    />
+    <label for="filter-status">Stato</label>
+  </p-iftalabel>
+
+  <p-iftalabel>
+    <p-datepicker
+      inputId="filter-from"
+      name="from"
+      [showIcon]="true"
+      iconDisplay="input"
+      [showButtonBar]="true"
+      [maxDate]="toFilter()"
+      [(ngModel)]="fromFilter"
+      fluid
+    />
+    <label for="filter-from">Dal</label>
+  </p-iftalabel>
+
+  <p-iftalabel>
+    <p-datepicker
+      inputId="filter-to"
+      name="to"
+      [showIcon]="true"
+      iconDisplay="input"
+      [showButtonBar]="true"
+      [minDate]="fromFilter()"
+      [(ngModel)]="toFilter"
+      fluid
+    />
+    <label for="filter-to">Al</label>
+  </p-iftalabel>
+
+  <div class="filter-actions">
+    <p-button type="submit" label="Cerca" icon="pi pi-search" [loading]="loading()" />
+    <p-button
+      type="button"
+      label="Azzera"
+      icon="pi pi-filter-slash"
+      severity="secondary"
+      [text]="true"
+      (onClick)="resetFilters()"
+    />
+  </div>
+</form>
+
+@if (error(); as message) {
+  <p-message severity="error" icon="pi pi-exclamation-circle" styleClass="page-error">
+    {{ message }}
+  </p-message>
+}
+
+<p-table
+  [value]="reservations()"
+  [loading]="loading()"
+  [paginator]="reservations().length > 10"
+  [rows]="10"
+  [rowsPerPageOptions]="[10, 25, 50]"
+  dataKey="id"
+  stripedRows
+  [tableStyle]="{ 'min-width': '64rem' }"
+>
+  <ng-template #caption>
+    <div class="toolbar">
+      <span class="count">
+        {{ reservations().length }}
+        {{ reservations().length === 1 ? 'prenotazione' : 'prenotazioni' }}
+        @if (filtered()) {
+          <span class="muted">(filtrate)</span>
+        }
+      </span>
+      <p-button
+        label="Aggiorna"
+        icon="pi pi-refresh"
+        severity="secondary"
+        [text]="true"
+        [disabled]="loading()"
+        (onClick)="load()"
+      />
+    </div>
+  </ng-template>
+
+  <ng-template #header>
+    <tr>
+      <th class="id-col">#</th>
+      <th>Utente</th>
+      <th>Veicolo</th>
+      <th>Stato</th>
+      <th>Prenotata il</th>
+      <th>Corsa</th>
+      <th class="amount">Importo</th>
+      <th class="actions-col"><span class="sr-only">Azioni</span></th>
+    </tr>
+  </ng-template>
+
+  <ng-template #body let-reservation>
+    <tr>
+      <td class="id-col muted">{{ reservation.id }}</td>
+      <td>
+        <div>{{ reservation.user.name }} {{ reservation.user.surname }}</div>
+        <div class="muted small">{{ reservation.user.email }}</div>
+      </td>
+      <td>
+        <span class="plate">{{ formatPlate(reservation.vehicle.plate) }}</span>
+        <div class="muted small">{{ vehicleName(reservation.vehicle) }}</div>
+      </td>
+      <td>
+        <p-tag
+          [value]="statusTag(reservation).label"
+          [severity]="statusTag(reservation).severity"
+        />
+        @if (reservation.status === 'RESERVED' && secondsLeft(reservation) > 0) {
+          <div class="countdown small" role="timer">
+            <i class="pi pi-clock" aria-hidden="true"></i>
+            {{ formatCountdown(secondsLeft(reservation)) }}
+          </div>
+        }
+      </td>
+      <td>{{ formatDateTime(reservation.created_at) }}</td>
+      <td>
+        @if (reservation.starts_at) {
+          <div>{{ formatDateTime(reservation.starts_at) }}</div>
+          @if (reservation.ends_at) {
+            <div class="muted small">→ {{ formatDateTime(reservation.ends_at) }}</div>
+          }
+        } @else {
+          —
+        }
+        <div class="muted small" [title]="formatAddress(reservation.pickup_address)">
+          {{ formatAddress(reservation.pickup_address) }}
+        </div>
+      </td>
+      <td class="amount">
+        @if (reservation.total_cents !== null) {
+          {{ formatCents(reservation.total_cents) }}
+        } @else if (isOpen(reservation)) {
+          <span class="muted">{{ formatTariff(reservation.cents_per_minute) }}</span>
+        } @else {
+          —
+        }
+      </td>
+      <td class="actions-col">
+        @if (isOpen(reservation)) {
+          <p-button
+            icon="pi pi-pencil"
+            [rounded]="true"
+            [text]="true"
+            severity="secondary"
+            pTooltip="Modifica"
+            tooltipPosition="top"
+            [ariaLabel]="'Modifica prenotazione ' + reservation.id"
+            (onClick)="openEdit(reservation)"
+          />
+          <p-button
+            icon="pi pi-times"
+            [rounded]="true"
+            [text]="true"
+            severity="danger"
+            [pTooltip]="reservation.status === 'ACTIVE' ? 'Interrompi corsa' : 'Annulla'"
+            tooltipPosition="top"
+            [ariaLabel]="'Annulla prenotazione ' + reservation.id"
+            [loading]="cancellingId() === reservation.id"
+            (onClick)="confirmCancel(reservation)"
+          />
+        }
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template #emptymessage>
+    <tr>
+      <td colspan="8" class="empty">
+        <i class="pi pi-calendar" aria-hidden="true"></i>
+        <span>
+          {{
+            filtered()
+              ? 'Nessuna prenotazione corrisponde ai filtri.'
+              : 'Ancora nessuna prenotazione.'
+          }}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+<app-edit-reservation-dialog
+  [reservation]="editing()"
+  [secondsLeft]="editingSecondsLeft()"
+  [(visible)]="editVisible"
+  (saved)="replace($event)"
+/>
+<p-confirmdialog [style]="{ width: '30rem' }" />

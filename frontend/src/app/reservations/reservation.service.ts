@@ -1,12 +1,19 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Reservation, ReservationCreate } from './reservation.model';
+import {
+  AdminReservation,
+  AdminReservationChange,
+  Reservation,
+  ReservationCreate,
+  ReservationFilters,
+} from './reservation.model';
 
 @Injectable({ providedIn: 'root' })
 export class ReservationService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = '/api/v1/reservations/';
+  private readonly adminUrl = '/api/v1/admin/reservations/';
 
   create(reservation: ReservationCreate): Observable<Reservation> {
     return this.http.post<Reservation>(this.baseUrl, reservation);
@@ -24,7 +31,34 @@ export class ReservationService {
     return this.http.patch<Reservation>(`${this.detailUrl(id)}cancel/`, {});
   }
 
+  listAll(filters: ReservationFilters = {}): Observable<AdminReservation[]> {
+    return this.http.get<AdminReservation[]>(this.adminUrl, { params: toParams(filters) });
+  }
+
+  adminUpdate(id: number, changes: AdminReservationChange): Observable<AdminReservation> {
+    return this.http.patch<AdminReservation>(this.adminDetailUrl(id), changes);
+  }
+
+  adminCancel(id: number): Observable<AdminReservation> {
+    return this.http.patch<AdminReservation>(`${this.adminDetailUrl(id)}cancel/`, {});
+  }
+
   private detailUrl(id: number): string {
     return `${this.baseUrl}${id}/`;
   }
+
+  private adminDetailUrl(id: number): string {
+    return `${this.adminUrl}${id}/`;
+  }
+}
+
+function toParams(filters: ReservationFilters): HttpParams {
+  let params = new HttpParams();
+  for (const [key, value] of Object.entries(filters)) {
+    const trimmed = typeof value === 'string' ? value.trim() : '';
+    if (trimmed) {
+      params = params.set(key, trimmed);
+    }
+  }
+  return params;
 }
