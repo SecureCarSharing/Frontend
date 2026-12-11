@@ -62,6 +62,11 @@
 
     @if (canManage(reservation)) {
       <div class="actions">
+        <app-start-reservation
+          [reservation]="reservation"
+          (started)="replace($event)"
+          (failed)="load()"
+        />
         <p-button
           label="Cambia veicolo"
           icon="pi pi-sync"

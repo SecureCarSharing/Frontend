@@ -14,6 +14,7 @@ import { AccountMenu } from '../../auth/account-menu/account-menu';
 import { Reservation } from '../../reservations/reservation.model';
 import { ReservationService } from '../../reservations/reservation.service';
 import { reservationErrorMessage } from '../../reservations/reservation-errors';
+import { StartReservation } from '../../reservations/start-reservation/start-reservation';
 import {
   STATUS_TAGS,
   formatAddress,
@@ -39,6 +40,7 @@ const isOpen = (r: Reservation) => r.status === 'RESERVED' || r.status === 'ACTI
     TagModule,
     AccountMenu,
     ChangeVehicleDialog,
+    StartReservation,
   ],
   providers: [ConfirmationService],
   templateUrl: './my-reservations.html',
